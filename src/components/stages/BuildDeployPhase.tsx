@@ -1,9 +1,10 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
 import { TerminalWindow } from "../ui/TerminalWindow";
 import { ProgressBar } from "../ui/ProgressBar";
 import { Check, AlertTriangle, RefreshCw, ArrowRight } from "lucide-react";
+import { soundManager } from "@/utils/sound";
 
 interface BuildDeployPhaseProps {
   onComplete: () => void;
@@ -44,6 +45,7 @@ export function BuildDeployPhase({
           if (prev >= 99) {
             clearInterval(interval);
             setPhaseState("failed");
+            soundManager.playError();
             return 99;
           }
           return prev + 11;
@@ -68,6 +70,7 @@ export function BuildDeployPhase({
       const tRetry = setTimeout(() => {
         setDeployProgress(100);
         setPhaseState("success");
+        soundManager.playSuccess();
       }, 1500);
 
       return () => clearTimeout(tRetry);
@@ -86,6 +89,11 @@ export function BuildDeployPhase({
       }
     }
   }, [phaseState, onComplete]);
+
+  const handleAccept = () => {
+    soundManager.playSuccess();
+    onComplete();
+  };
 
   return (
     <div className="flex justify-center items-center min-h-[60vh] p-4">
@@ -177,7 +185,7 @@ export function BuildDeployPhase({
                     <span>✓ Deployment completed successfully! All systems operational.</span>
                   </div>
                   <button
-                    onClick={onComplete}
+                    onClick={handleAccept}
                     className="w-full py-3.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-black font-mono font-extrabold text-sm sm:text-base transition-all duration-300 shadow-[0_0_25px_rgba(16,185,129,0.7)] animate-bounce flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <span>✓ ACCEPT & KEEP GROWING</span>

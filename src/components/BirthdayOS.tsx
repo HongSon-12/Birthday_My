@@ -1,9 +1,11 @@
-"use client";
+﻿"use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Volume2, VolumeX } from "lucide-react";
 import { useBirthdayOS } from "@/hooks/useBirthdayOS";
 import { birthdayConfig } from "@/config/birthday";
+import { soundManager } from "@/utils/sound";
 
 // UI Components
 import { EasterEggToast } from "./ui/EasterEggToast";
@@ -19,7 +21,6 @@ import { InstallPhase } from "./stages/InstallPhase";
 import { ReleaseNotesPhase } from "./stages/ReleaseNotesPhase";
 import { BuildDeployPhase } from "./stages/BuildDeployPhase";
 import { RevealPhase } from "./stages/RevealPhase";
-import { FinalPhase } from "./stages/FinalPhase";
 
 export function BirthdayOS() {
   const {
@@ -30,6 +31,16 @@ export function BirthdayOS() {
     easterEggMessage,
     triggerEasterEgg,
   } = useBirthdayOS();
+
+  const [isMuted, setIsMuted] = useState(() => soundManager.getMuted());
+
+  const handleToggleSound = () => {
+    const muted = soundManager.toggleMute();
+    setIsMuted(muted);
+    if (!muted) {
+      soundManager.playClick();
+    }
+  };
 
   return (
     <div className="relative h-screen max-h-screen w-full bg-[#050505] text-neutral-100 flex flex-col justify-between scanline font-mono selection:bg-emerald-500 selection:text-black overflow-hidden">
@@ -48,6 +59,24 @@ export function BirthdayOS() {
         </div>
 
         <div className="flex items-center space-x-4">
+          <button
+            onClick={handleToggleSound}
+            className="flex items-center space-x-1.5 px-2.5 py-1 rounded bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 hover:text-emerald-400 text-xs font-mono transition-colors cursor-pointer"
+            title={isMuted ? "Unmute Sound" : "Mute Sound"}
+          >
+            {isMuted ? (
+              <>
+                <VolumeX className="w-3.5 h-3.5 text-neutral-500" />
+                <span className="text-[11px] text-neutral-500">MUTED</span>
+              </>
+            ) : (
+              <>
+                <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
+                <span className="text-[11px] text-emerald-400">SOUND ON</span>
+              </>
+            )}
+          </button>
+
           <span className="hidden sm:inline text-neutral-500">STAGE: <span className="text-neutral-300 uppercase">{stage}</span></span>
           <span className="text-neutral-500">SYSTEM: <span className="text-emerald-400 font-bold">OK</span></span>
         </div>

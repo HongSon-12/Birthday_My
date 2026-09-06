@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
+import { soundManager } from "@/utils/sound";
 
 interface TypewriterTextProps {
   text: string;
@@ -9,6 +10,7 @@ interface TypewriterTextProps {
   onComplete?: () => void;
   className?: string;
   cursor?: boolean;
+  playSound?: boolean;
 }
 
 export function TypewriterText({
@@ -18,6 +20,7 @@ export function TypewriterText({
   onComplete,
   className = "",
   cursor = true,
+  playSound = true,
 }: TypewriterTextProps) {
   const [displayedText, setDisplayedText] = useState("");
   const [isStarted, setIsStarted] = useState(false);
@@ -36,6 +39,10 @@ export function TypewriterText({
 
     if (displayedText.length < text.length) {
       const timer = setTimeout(() => {
+        const nextChar = text[displayedText.length];
+        if (playSound && nextChar && nextChar.trim() !== "") {
+          soundManager.playTyping();
+        }
         setDisplayedText(text.slice(0, displayedText.length + 1));
       }, speed);
       return () => clearTimeout(timer);
@@ -45,7 +52,7 @@ export function TypewriterText({
         onComplete();
       }
     }
-  }, [isStarted, displayedText, text, speed, onComplete]);
+  }, [isStarted, displayedText, text, speed, onComplete, playSound]);
 
   return (
     <span className={className}>
