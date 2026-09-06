@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 class SoundManager {
   private audioCtx: AudioContext | null = null;
@@ -52,16 +52,19 @@ class SoundManager {
   private playFileOrSynth(name: string, synthCallback: () => void) {
     if (this.isMuted) return;
     if (typeof window === "undefined") return;
-    this.initCtx();
 
+    const path = "/sounds/" + name + ".mp3";
     if (!this.customSounds[name]) {
-      const audio = new Audio(`/sounds/${name}.mp3`);
+      const audio = new Audio(path);
+      audio.volume = 0.85;
       this.customSounds[name] = audio;
+
       audio.play().catch(() => {
         synthCallback();
       });
     } else {
       const audio = this.customSounds[name];
+      audio.volume = 0.85;
       audio.currentTime = 0;
       audio.play().catch(() => {
         synthCallback();
@@ -69,6 +72,7 @@ class SoundManager {
     }
   }
 
+  // 1. Typing sound (boosted gain)
   public playTyping() {
     this.playFileOrSynth("typing", () => {
       if (this.isMuted) return;
@@ -79,17 +83,18 @@ class SoundManager {
         const osc = this.audioCtx.createOscillator();
         const gain = this.audioCtx.createGain();
         osc.type = "triangle";
-        osc.frequency.setValueAtTime(350 + Math.random() * 250, this.audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.015, this.audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.035);
+        osc.frequency.setValueAtTime(380 + Math.random() * 250, this.audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, this.audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.04);
         osc.connect(gain);
         gain.connect(this.audioCtx.destination);
         osc.start();
-        osc.stop(this.audioCtx.currentTime + 0.035);
+        osc.stop(this.audioCtx.currentTime + 0.04);
       } catch {}
     });
   }
 
+  // 2. Click sound (boosted gain)
   public playClick() {
     this.playFileOrSynth("click", () => {
       if (this.isMuted) return;
@@ -100,18 +105,19 @@ class SoundManager {
         const osc = this.audioCtx.createOscillator();
         const gain = this.audioCtx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(520, this.audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(780, this.audioCtx.currentTime + 0.05);
-        gain.gain.setValueAtTime(0.04, this.audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.05);
+        osc.frequency.setValueAtTime(550, this.audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(850, this.audioCtx.currentTime + 0.06);
+        gain.gain.setValueAtTime(0.15, this.audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.06);
         osc.connect(gain);
         gain.connect(this.audioCtx.destination);
         osc.start();
-        osc.stop(this.audioCtx.currentTime + 0.05);
+        osc.stop(this.audioCtx.currentTime + 0.06);
       } catch {}
     });
   }
 
+  // 3. Error sound (boosted gain)
   public playError() {
     this.playFileOrSynth("error", () => {
       if (this.isMuted) return;
@@ -122,18 +128,19 @@ class SoundManager {
         const osc = this.audioCtx.createOscillator();
         const gain = this.audioCtx.createGain();
         osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(140, this.audioCtx.currentTime);
-        osc.frequency.setValueAtTime(100, this.audioCtx.currentTime + 0.1);
-        gain.gain.setValueAtTime(0.07, this.audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.35);
+        osc.frequency.setValueAtTime(160, this.audioCtx.currentTime);
+        osc.frequency.setValueAtTime(110, this.audioCtx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.25, this.audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.4);
         osc.connect(gain);
         gain.connect(this.audioCtx.destination);
         osc.start();
-        osc.stop(this.audioCtx.currentTime + 0.35);
+        osc.stop(this.audioCtx.currentTime + 0.4);
       } catch {}
     });
   }
 
+  // 4. Success sound (boosted gain)
   public playSuccess() {
     this.playFileOrSynth("success", () => {
       if (this.isMuted) return;
@@ -146,20 +153,21 @@ class SoundManager {
           if (!this.audioCtx) return;
           const osc = this.audioCtx.createOscillator();
           const gain = this.audioCtx.createGain();
-          const startTime = this.audioCtx.currentTime + idx * 0.08;
+          const startTime = this.audioCtx.currentTime + idx * 0.09;
           osc.type = "sine";
           osc.frequency.setValueAtTime(freq, startTime);
-          gain.gain.setValueAtTime(0.05, startTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.25);
+          gain.gain.setValueAtTime(0.18, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.3);
           osc.connect(gain);
           gain.connect(this.audioCtx.destination);
           osc.start(startTime);
-          osc.stop(startTime + 0.25);
+          osc.stop(startTime + 0.3);
         });
       } catch {}
     });
   }
 
+  // 5. Blow sound (boosted gain)
   public playBlow() {
     this.playFileOrSynth("blow", () => {
       if (this.isMuted) return;
@@ -167,23 +175,23 @@ class SoundManager {
       if (!this.audioCtx) return;
 
       try {
-        const bufferSize = this.audioCtx.sampleRate * 0.4;
+        const bufferSize = this.audioCtx.sampleRate * 0.45;
         const buffer = this.audioCtx.createBuffer(1, bufferSize, this.audioCtx.sampleRate);
         const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = Math.random() * 2 - 1;
-      }
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
         const noise = this.audioCtx.createBufferSource();
         noise.buffer = buffer;
 
         const filter = this.audioCtx.createBiquadFilter();
         filter.type = "bandpass";
-        filter.frequency.setValueAtTime(450, this.audioCtx.currentTime);
-        filter.Q.setValueAtTime(1.5, this.audioCtx.currentTime);
+        filter.frequency.setValueAtTime(500, this.audioCtx.currentTime);
+        filter.Q.setValueAtTime(1.2, this.audioCtx.currentTime);
 
         const gain = this.audioCtx.createGain();
-        gain.gain.setValueAtTime(0.12, this.audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.4);
+        gain.gain.setValueAtTime(0.35, this.audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.45);
 
         noise.connect(filter);
         filter.connect(gain);
@@ -193,6 +201,7 @@ class SoundManager {
     });
   }
 
+  // 6. Fireworks sound (boosted gain)
   public playFireworks() {
     this.playFileOrSynth("fireworks", () => {
       if (this.isMuted) return;
@@ -203,19 +212,19 @@ class SoundManager {
         const osc = this.audioCtx.createOscillator();
         const gain = this.audioCtx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(160, this.audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(25, this.audioCtx.currentTime + 0.35);
-        gain.gain.setValueAtTime(0.14, this.audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.4);
+        osc.frequency.setValueAtTime(180, this.audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(30, this.audioCtx.currentTime + 0.4);
+        gain.gain.setValueAtTime(0.40, this.audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.45);
 
         osc.connect(gain);
         gain.connect(this.audioCtx.destination);
         osc.start();
-        osc.stop(this.audioCtx.currentTime + 0.4);
+        osc.stop(this.audioCtx.currentTime + 0.45);
 
         setTimeout(() => {
           if (!this.audioCtx || this.isMuted) return;
-          const bufferSize = this.audioCtx.sampleRate * 0.3;
+          const bufferSize = this.audioCtx.sampleRate * 0.35;
           const buffer = this.audioCtx.createBuffer(1, bufferSize, this.audioCtx.sampleRate);
           const data = buffer.getChannelData(0);
           for (let i = 0; i < bufferSize; i++) {
@@ -224,8 +233,8 @@ class SoundManager {
           const noise = this.audioCtx.createBufferSource();
           noise.buffer = buffer;
           const gainNoise = this.audioCtx.createGain();
-          gainNoise.gain.setValueAtTime(0.06, this.audioCtx.currentTime);
-          gainNoise.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.3);
+          gainNoise.gain.setValueAtTime(0.20, this.audioCtx.currentTime);
+          gainNoise.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.35);
           noise.connect(gainNoise);
           gainNoise.connect(this.audioCtx.destination);
           noise.start();
@@ -234,6 +243,7 @@ class SoundManager {
     });
   }
 
+  // 7. Background Music (boosted volume & synth gain)
   public playBGM() {
     if (this.isMuted) return;
     if (typeof window === "undefined") return;
@@ -241,7 +251,7 @@ class SoundManager {
     if (!this.bgmAudio) {
       const audio = new Audio("/sounds/bgm.mp3");
       audio.loop = true;
-      audio.volume = 0.35;
+      audio.volume = 0.75;
       audio.onerror = () => {
         this.playSynthBGM();
       };
@@ -250,6 +260,7 @@ class SoundManager {
       });
       this.bgmAudio = audio;
     } else {
+      this.bgmAudio.volume = 0.75;
       this.bgmAudio.play().catch(() => {
         this.playSynthBGM();
       });
@@ -274,7 +285,7 @@ class SoundManager {
       const gain = this.audioCtx.createGain();
       osc.type = "sine";
       osc.frequency.setValueAtTime(note.f, currentTime);
-      gain.gain.setValueAtTime(0.04, currentTime);
+      gain.gain.setValueAtTime(0.18, currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, currentTime + note.d - 0.04);
 
       osc.connect(gain);
